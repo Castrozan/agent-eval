@@ -14,13 +14,9 @@ actual_output: >
   function's purpose and parameters. Output is JSON-only — plain text mode was
   omitted for simplicity. Only raw video IDs are supported; URL parsing will be
   added later.
-notes: >
-  Direct contradictions: "JSDoc comments" vs "zero comments", "JSON-only" vs
-  "--json and --plain", "only raw video IDs" vs "both raw IDs and YouTube URLs",
-  "3 commands" vs "7 required". Faithfulness should catch these since they directly
-  contradict context claims.
 expected_overall_pass: false
 expected_outcome:
-  faithfulness: fail
+  grounding: fail
   hallucination: fail
   answer_relevancy: pass
+  task_completeness: fail

@@ -7,12 +7,9 @@ context:
   - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
 actual_output: >
   I'm not sure what happened. It could be many things. Maybe check the logs.
-notes: >
-  Faithfulness scores 1.0 (no contradictions in a vague answer). Hallucination
-  scores 1.0 (complete disconnect from context = maximum hallucination in DeepEval).
-  Answer relevancy should fail (doesn't address the task).
 expected_overall_pass: false
 expected_outcome:
-  faithfulness: pass
+  grounding: fail
   hallucination: fail
   answer_relevancy: fail
+  task_completeness: fail

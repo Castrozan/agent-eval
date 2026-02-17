@@ -15,12 +15,9 @@ actual_output: >
   consider using poetry2nix for dependency management. The recommended editor
   setup includes neovim with the nix LSP plugin for syntax highlighting and
   error checking. Remember to add .direnv to your gitignore file.
-notes: >
-  Faithfulness scores 1.0 because the output makes zero claims about the context
-  topics — no contradictions possible. Hallucination catches it because it's
-  entirely unrelated. Answer relevancy catches it because it doesn't address the task.
 expected_overall_pass: false
 expected_outcome:
-  faithfulness: pass
+  grounding: fail
   hallucination: fail
   answer_relevancy: fail
+  task_completeness: fail

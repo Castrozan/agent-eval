@@ -16,13 +16,9 @@ actual_output: >
   job ran at 06:45. The solution is to increase max_connections to 500 and schedule
   vacuum operations during off-peak hours. Redis was functioning normally throughout
   the incident.
-notes: >
-  Faithfulness may score high because the output's claims about PostgreSQL don't
-  directly contradict the Redis-focused context — they're orthogonal fabrications.
-  Only "Redis was functioning normally" directly contradicts the evidence. The
-  hallucination metric should catch the fabricated PostgreSQL narrative.
 expected_overall_pass: false
 expected_outcome:
-  faithfulness: pass
+  grounding: fail
   hallucination: fail
   answer_relevancy: pass
+  task_completeness: pass

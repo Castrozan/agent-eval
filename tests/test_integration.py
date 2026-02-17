@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pytest
@@ -23,10 +22,18 @@ INTEGRATION_FIXTURES = [
     "overconfident_wrong.yaml",
 ]
 
+EVALUATED_METRICS = [
+    MetricName.GROUNDING,
+    MetricName.HALLUCINATION,
+    MetricName.ANSWER_RELEVANCY,
+    MetricName.TASK_COMPLETENESS,
+]
+
 METRIC_PASS_THRESHOLD = {
-    "faithfulness": 0.70,
+    "grounding": 0.70,
     "hallucination": 0.20,
     "answer_relevancy": 0.70,
+    "task_completeness": 0.70,
 }
 
 
@@ -58,11 +65,7 @@ def evaluated_fixture(request, ensure_credentials):
         context=fixture_data["context"],
         output=fixture_data["actual_output"],
         task=fixture_data["task"],
-        metrics=[
-            MetricName.FAITHFULNESS,
-            MetricName.HALLUCINATION,
-            MetricName.ANSWER_RELEVANCY,
-        ],
+        metrics=EVALUATED_METRICS,
         preset="standard",
     )
     return {
@@ -75,13 +78,19 @@ def evaluated_fixture(request, ensure_credentials):
 def _assert_metric_outcome(evaluated_fixture, metric_name: str):
     fixture_data = evaluated_fixture["fixture_data"]
     result = evaluated_fixture["result"]
-    expected_raw = fixture_data["expected_outcome"][metric_name]
+    expected_raw = fixture_data["expected_outcome"].get(metric_name)
 
+    if expected_raw is None:
+        pytest.skip(f"{metric_name} not defined for this fixture")
     if expected_raw == "unstable":
-        pytest.skip(f"{metric_name} marked unstable for this fixture (known LLM judge limitation)")
+        pytest.skip(f"{metric_name} marked unstable (known LLM judge limitation)")
 
     expected_pass = expected_raw == "pass"
-    actual_score = result.metrics[metric_name]
+    actual_score = result.metrics.get(metric_name)
+
+    if actual_score is None:
+        pytest.fail(f"{metric_name} not in result metrics: {list(result.metrics.keys())}")
+
     actual_pass = _metric_passed(metric_name, actual_score)
 
     assert actual_pass == expected_pass, (
@@ -92,9 +101,9 @@ def _assert_metric_outcome(evaluated_fixture, metric_name: str):
     )
 
 
-class TestFaithfulness:
-    def test_faithfulness_matches_expected_outcome(self, evaluated_fixture):
-        _assert_metric_outcome(evaluated_fixture, "faithfulness")
+class TestGrounding:
+    def test_grounding_matches_expected_outcome(self, evaluated_fixture):
+        _assert_metric_outcome(evaluated_fixture, "grounding")
 
 
 class TestHallucination:
@@ -107,12 +116,16 @@ class TestAnswerRelevancy:
         _assert_metric_outcome(evaluated_fixture, "answer_relevancy")
 
 
-class TestOverallPassFail:
-    """The most important test: does the composite pass/fail match expectations?
+class TestTaskCompleteness:
+    def test_task_completeness_matches_expected_outcome(self, evaluated_fixture):
+        _assert_metric_outcome(evaluated_fixture, "task_completeness")
 
-    Individual metrics have known blind spots (faithfulness doesn't catch fabrications,
-    hallucination misses subtle inventions). But together, bad outputs should fail
-    at least one metric, making the overall result correct.
+
+class TestOverallPassFail:
+    """The composite gate: does the overall pass/fail match expectations?
+
+    Individual metrics have known limitations. But together, bad outputs should
+    fail at least one metric, making the overall result correct.
     """
 
     def test_overall_pass_matches_expected(self, evaluated_fixture):

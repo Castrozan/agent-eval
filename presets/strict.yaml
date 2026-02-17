@@ -2,3 +2,5 @@ faithfulness: 0.95
 hallucination: 0.05
 answer_relevancy: 0.95
 contextual_relevancy: 0.95
+grounding: 0.90
+task_completeness: 0.90

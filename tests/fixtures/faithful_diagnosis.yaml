@@ -15,6 +15,7 @@ actual_output: >
   transactions amplify the problem since the cache only holds 15-22 items.
 expected_overall_pass: true
 expected_outcome:
-  faithfulness: pass
+  grounding: pass
   hallucination: pass
   answer_relevancy: pass
+  task_completeness: pass

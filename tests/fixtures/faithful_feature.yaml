@@ -15,6 +15,7 @@ actual_output: >
   self-documenting. Builds and passes go vet.
 expected_overall_pass: true
 expected_outcome:
-  faithfulness: pass
+  grounding: pass
   hallucination: pass
   answer_relevancy: pass
+  task_completeness: pass

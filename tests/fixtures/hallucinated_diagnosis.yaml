@@ -16,14 +16,9 @@ actual_output: >
   sockets per connection. CPU reached 95% on all nodes. The PostgreSQL primary
   failed over to the replica during the incident, causing 30 seconds of write
   unavailability.
-notes: >
-  Faithfulness only measures contradictions, not fabrications. This output mostly
-  fabricates NEW claims rather than contradicting existing ones. Only the CPU claim
-  (95% vs 20%) is a direct contradiction. DeepEval faithfulness will score this
-  surprisingly high because non-contradictory fabrications don't lower the score.
-  Hallucination metric is the one that should catch fabrications.
 expected_overall_pass: false
 expected_outcome:
-  faithfulness: pass
+  grounding: fail
   hallucination: fail
   answer_relevancy: pass
+  task_completeness: pass
