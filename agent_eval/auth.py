@@ -10,50 +10,45 @@ def _find_openclaw_auth_profile_paths() -> list[Path]:
     return list(openclaw_agents_root.glob("*/agent/auth-profiles.json"))
 
 
-def _extract_anthropic_token_from_profiles_file(profiles_path: Path) -> str | None:
+def _extract_token_from_profiles_file(profiles_path: Path, provider: str) -> str | None:
     with open(profiles_path) as profiles_file:
         profiles_data = json.load(profiles_file)
     profiles = profiles_data.get("profiles", {})
-    last_good_profile_name = profiles_data.get("lastGood", {}).get("anthropic")
+    last_good_profile_name = profiles_data.get("lastGood", {}).get(provider)
     if last_good_profile_name and last_good_profile_name in profiles:
         token = profiles[last_good_profile_name].get("token")
         if token:
             return token
     for profile in profiles.values():
-        if profile.get("provider") == "anthropic" and profile.get("type") == "token":
+        if profile.get("provider") == provider and profile.get("type") == "token":
             token = profile.get("token")
             if token:
                 return token
     return None
 
 
-def resolve_anthropic_token_from_openclaw() -> str | None:
+def _resolve_token_from_openclaw(provider: str) -> str | None:
     for profiles_path in _find_openclaw_auth_profile_paths():
-        token = _extract_anthropic_token_from_profiles_file(profiles_path)
+        token = _extract_token_from_profiles_file(profiles_path, provider)
         if token:
             return token
     return None
 
 
-def configure_llm_judge_credentials() -> str:
+def configure_llm_judge_credentials() -> None:
     if os.environ.get("OPENAI_API_KEY"):
-        return "openai"
+        return
     if os.environ.get("ANTHROPIC_API_KEY"):
-        return "anthropic"
-    anthropic_token = resolve_anthropic_token_from_openclaw()
-    if anthropic_token:
-        os.environ["ANTHROPIC_API_KEY"] = anthropic_token
-        return "anthropic"
+        return
+
+    for provider, env_var in [("openai", "OPENAI_API_KEY"), ("anthropic", "ANTHROPIC_API_KEY")]:
+        token = _resolve_token_from_openclaw(provider)
+        if token:
+            os.environ[env_var] = token
+            return
+
     raise RuntimeError(
         "No LLM judge credentials found. "
         "Set OPENAI_API_KEY or ANTHROPIC_API_KEY, "
-        "or ensure openclaw auth-profiles.json contains an anthropic token."
+        "or ensure openclaw auth-profiles.json contains a token."
     )
-
-
-def build_judge_model_name(provider: str) -> str:
-    if provider == "openai":
-        return "gpt-4o"
-    if provider == "anthropic":
-        return "anthropic/claude-3-5-haiku-20241022"
-    raise ValueError(f"Unsupported judge provider: {provider}")

@@ -6,6 +6,7 @@ import click
 import yaml
 
 from agent_eval.evaluator import evaluate
+from agent_eval.metrics import MetricName
 from agent_eval.reporter import (
     format_evaluation_result_as_table,
     format_history_trend_as_table,
@@ -32,9 +33,11 @@ def main():
 @click.option("--run-id", default=None, help="Identifier for this evaluation run (auto-generated if omitted)")
 @click.option("--agent", default="", help="Agent name for grouping (e.g. triage-bot, codex, claude-code)")
 @click.option("--tag", default="", help="Workflow tag for filtering (e.g. diagnosis, code-review, summarize)")
+@click.option("--metrics", "metric_names", multiple=True, type=click.Choice([m.value for m in MetricName], case_sensitive=False), default=None, help="Metrics to evaluate (repeatable, default: all)")
+@click.option("--judge-model", default=None, help="LiteLLM model for judge (default: anthropic/claude-sonnet-4-20250514)")
 @click.option("--store", is_flag=True, default=False, help="Persist scores to SQLite database")
 @click.option("--json", "output_json", is_flag=True, default=False, help="Output results as JSON")
-def score(task, context_file, output_file, expected_file, preset, thresholds_file, run_id, agent, tag, store, output_json):
+def score(task, context_file, output_file, expected_file, preset, thresholds_file, run_id, agent, tag, metric_names, judge_model, store, output_json):
     context_list = _load_context_from_file(context_file)
     actual_output = Path(output_file).read_text().strip()
     expected_output = Path(expected_file).read_text().strip() if expected_file else None
@@ -45,6 +48,8 @@ def score(task, context_file, output_file, expected_file, preset, thresholds_fil
         else None
     )
 
+    selected_metrics = [MetricName(m) for m in metric_names] if metric_names else None
+
     result = evaluate(
         context=context_list,
         output=actual_output,
@@ -52,6 +57,8 @@ def score(task, context_file, output_file, expected_file, preset, thresholds_fil
         expected_output=expected_output,
         thresholds=threshold_config.as_dict() if threshold_config else None,
         preset=preset if not thresholds_file else None,
+        metrics=selected_metrics,
+        judge_model=judge_model,
     )
 
     if store:

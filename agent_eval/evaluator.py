@@ -3,12 +3,13 @@ from datetime import datetime, timezone
 
 from deepeval.test_case import LLMTestCase
 
-from agent_eval.auth import build_judge_model_name, configure_llm_judge_credentials
+from agent_eval.auth import configure_llm_judge_credentials
 from agent_eval.metrics import (
     DEFAULT_METRICS_FOR_EVALUATION,
     METRIC_MEASURE_DISPATCH,
     MetricName,
     MetricResult,
+    build_judge_model,
 )
 from agent_eval.thresholds import ThresholdConfig
 
@@ -31,12 +32,13 @@ def evaluate(
     thresholds: dict[str, float] | None = None,
     preset: str | None = None,
     metrics: list[MetricName] | None = None,
+    judge_model: str | None = None,
 ) -> EvaluationResult:
     threshold_config = _resolve_threshold_config(thresholds, preset)
     active_metrics = metrics or DEFAULT_METRICS_FOR_EVALUATION
 
-    judge_provider = configure_llm_judge_credentials()
-    judge_model = build_judge_model_name(judge_provider)
+    configure_llm_judge_credentials()
+    judge = build_judge_model(judge_model) if judge_model else build_judge_model()
 
     test_case = _build_test_case(
         task=task,
@@ -46,7 +48,7 @@ def evaluate(
     )
 
     metric_results = [
-        _run_single_metric(metric_name, test_case, threshold_config, judge_model)
+        _run_single_metric(metric_name, test_case, threshold_config, judge)
         for metric_name in active_metrics
     ]
 
@@ -89,8 +91,8 @@ def _run_single_metric(
     metric_name: MetricName,
     test_case: LLMTestCase,
     threshold_config: ThresholdConfig,
-    judge_model: str,
+    judge,
 ) -> MetricResult:
     threshold = threshold_config.get(metric_name.value)
     measure_function = METRIC_MEASURE_DISPATCH[metric_name]
-    return measure_function(test_case, threshold, judge_model)
+    return measure_function(test_case, threshold, judge)

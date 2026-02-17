@@ -113,11 +113,8 @@ def test_build_test_case_without_expected_output():
 # --- evaluate() ---
 
 @patch("agent_eval.evaluator.configure_llm_judge_credentials")
-@patch("agent_eval.evaluator.build_judge_model_name")
 @patch("agent_eval.evaluator._run_single_metric")
-def test_evaluate_returns_passed_when_all_metrics_pass(mock_run_metric, mock_model, mock_creds):
-    mock_creds.return_value = "openai"
-    mock_model.return_value = "gpt-4o"
+def test_evaluate_returns_passed_when_all_metrics_pass(mock_run_metric, mock_creds):
     mock_run_metric.side_effect = [
         _make_metric_result(MetricName.FAITHFULNESS, 0.90, 0.85),
         _make_metric_result(MetricName.HALLUCINATION, 0.10, 0.15),
@@ -138,11 +135,8 @@ def test_evaluate_returns_passed_when_all_metrics_pass(mock_run_metric, mock_mod
 
 
 @patch("agent_eval.evaluator.configure_llm_judge_credentials")
-@patch("agent_eval.evaluator.build_judge_model_name")
 @patch("agent_eval.evaluator._run_single_metric")
-def test_evaluate_returns_failed_when_any_metric_fails(mock_run_metric, mock_model, mock_creds):
-    mock_creds.return_value = "openai"
-    mock_model.return_value = "gpt-4o"
+def test_evaluate_returns_failed_when_any_metric_fails(mock_run_metric, mock_creds):
     mock_run_metric.side_effect = [
         _make_metric_result(MetricName.FAITHFULNESS, 0.50, 0.85),
         _make_metric_result(MetricName.HALLUCINATION, 0.10, 0.15),
@@ -160,11 +154,8 @@ def test_evaluate_returns_failed_when_any_metric_fails(mock_run_metric, mock_mod
 
 
 @patch("agent_eval.evaluator.configure_llm_judge_credentials")
-@patch("agent_eval.evaluator.build_judge_model_name")
 @patch("agent_eval.evaluator._run_single_metric")
-def test_evaluate_uses_custom_thresholds_dict(mock_run_metric, mock_model, mock_creds):
-    mock_creds.return_value = "openai"
-    mock_model.return_value = "gpt-4o"
+def test_evaluate_uses_custom_thresholds_dict(mock_run_metric, mock_creds):
     mock_run_metric.side_effect = [
         _make_metric_result(MetricName.FAITHFULNESS, 0.55, 0.50),
         _make_metric_result(MetricName.HALLUCINATION, 0.25, 0.30),
@@ -183,11 +174,8 @@ def test_evaluate_uses_custom_thresholds_dict(mock_run_metric, mock_model, mock_
 
 
 @patch("agent_eval.evaluator.configure_llm_judge_credentials")
-@patch("agent_eval.evaluator.build_judge_model_name")
 @patch("agent_eval.evaluator._run_single_metric")
-def test_evaluate_respects_preset_selection(mock_run_metric, mock_model, mock_creds):
-    mock_creds.return_value = "anthropic"
-    mock_model.return_value = "anthropic/claude-3-5-haiku-20241022"
+def test_evaluate_respects_preset_selection(mock_run_metric, mock_creds):
     mock_run_metric.side_effect = [
         _make_metric_result(MetricName.FAITHFULNESS, 0.96, 0.95),
         _make_metric_result(MetricName.HALLUCINATION, 0.04, 0.05),
