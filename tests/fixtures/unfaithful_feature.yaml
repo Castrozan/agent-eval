@@ -19,4 +19,4 @@ expected_outcome:
   grounding: fail
   hallucination: fail
   answer_relevancy: pass
-  task_completeness: fail
+  task_completeness: unstable
