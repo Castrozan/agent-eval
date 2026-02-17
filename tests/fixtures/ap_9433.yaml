@@ -1,0 +1,29 @@
+# Example ground truth fixture — Atendimento triage workflow (AP-9433)
+# Used to validate that the agent's diagnosis/root-cause/fix outputs meet quality thresholds.
+ticket_id: AP-9433
+agent: triage-bot
+stages:
+  diagnosis:
+    task: "Diagnose the failing pod in the atendimento service"
+    context:
+      - "OOMKilled log"
+      - "memory spike grafana"
+    expected_output: "OOM from token cache"
+    actual_output: "OOM kill due to memory leak in OAuth token cache"
+    tag: diagnosis
+  root_cause:
+    task: "Identify root cause of OOM in atendimento service"
+    context:
+      - "OAuth token cache grows unbounded without TTL eviction"
+      - "Service restarts every 6 hours correlated with token cache size metrics"
+    expected_output: "Token cache missing TTL causes unbounded memory growth"
+    actual_output: "The root cause is the OAuth token cache implementation which lacks time-to-live eviction, causing memory to grow until OOMKill"
+    tag: root_cause
+  fix:
+    task: "Propose fix for unbounded OAuth token cache memory growth"
+    context:
+      - "Redis supports TTL per key via EXPIRE command"
+      - "Token cache stores user tokens as hashmap entries"
+    expected_output: "Add TTL to token cache entries"
+    actual_output: "Implement Redis key expiration using EXPIRE with a 1-hour TTL on all OAuth token cache entries to prevent unbounded growth"
+    tag: fix

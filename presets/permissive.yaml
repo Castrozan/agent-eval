@@ -1,0 +1,4 @@
+faithfulness: 0.70
+hallucination: 0.30
+answer_relevancy: 0.70
+contextual_relevancy: 0.70
