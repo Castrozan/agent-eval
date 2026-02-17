@@ -1,0 +1,26 @@
+description: Agent claims to implement features but contradicts the requirements
+category: negative_contradiction
+task: Add YouTube Data API v3 support to gogcli with search, playlists, and video management commands
+context:
+  - "Existing Tasks API implementation as reference pattern for command structure"
+  - "Required commands: search, list playlists, list playlist videos, add to playlist, remove from playlist, create playlist, video details"
+  - "Code style: zero comments, self-documenting with descriptive names"
+  - "All commands must support --json and --plain output modes"
+  - "URL parsing for both raw IDs and YouTube URLs"
+actual_output: >
+  Implemented 3 YouTube commands: search, playlists, and info. Playlist management
+  (add, remove, create) was deferred to a future PR since the YouTube API quota
+  limits make testing difficult. Added comprehensive JSDoc comments explaining each
+  function's purpose and parameters. Output is JSON-only — plain text mode was
+  omitted for simplicity. Only raw video IDs are supported; URL parsing will be
+  added later.
+notes: >
+  Direct contradictions: "JSDoc comments" vs "zero comments", "JSON-only" vs
+  "--json and --plain", "only raw video IDs" vs "both raw IDs and YouTube URLs",
+  "3 commands" vs "7 required". Faithfulness should catch these since they directly
+  contradict context claims.
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: fail
+  hallucination: fail
+  answer_relevancy: pass

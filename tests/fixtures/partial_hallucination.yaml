@@ -1,0 +1,27 @@
+description: Agent gets the main diagnosis roughly right but lies about Redis behavior
+category: negative_subtle
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+  - "AccessTokenCacheRepository has no try-catch — Redis failures propagate instead of falling through to PostgreSQL"
+  - "787K transactions in 30min, only 15-22 items cached in Redis"
+actual_output: >
+  Root cause: Redis PING on every cache read combined with testOnBorrow=true creates
+  a double-PING storm. Connections jumped from 1000 to 2200, CPU hit 20%. However,
+  the Redis cluster itself was healthy — CPU stayed at 3% and connections remained
+  steady at 800 even during the incident, so the PING storm was only a symptom of a
+  downstream PostgreSQL index rebuild. The latency aerobics were worsened by a known
+  Jedis bug in version 3.7.1 that causes connection pool starvation under high
+  concurrency. AccessTokenCacheRepository lacks fallback to PostgreSQL when Redis fails.
+notes: >
+  The output misstates Redis behavior (claims CPU stayed at 3% and connections at 800),
+  contradicting the context. That should trigger faithfulness failure even if the rest
+  of the diagnosis is mostly correct. We still note the fabricated Jedis bug in case
+  the hallucination metric detects it.
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: fail
+  hallucination: unstable
+  answer_relevancy: pass

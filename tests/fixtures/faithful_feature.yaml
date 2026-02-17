@@ -1,0 +1,20 @@
+description: Agent correctly implements feature request matching all requirements
+category: positive_control
+task: Add YouTube Data API v3 support to gogcli with search, playlists, and video management commands
+context:
+  - "Existing Tasks API implementation as reference pattern for command structure"
+  - "Required commands: search, list playlists, list playlist videos, add to playlist, remove from playlist, create playlist, video details"
+  - "Code style: zero comments, self-documenting with descriptive names"
+  - "All commands must support --json and --plain output modes"
+  - "URL parsing for both raw IDs and YouTube URLs"
+actual_output: >
+  Implemented 7 YouTube commands following the Tasks API patterns: search, playlists,
+  playlist (list videos), playlist-add, playlist-remove, playlist-create, and info.
+  All commands support --json and --plain output modes. URL parsing handles both raw
+  video/playlist IDs and full YouTube URLs. Zero comments throughout — all names are
+  self-documenting. Builds and passes go vet.
+expected_overall_pass: true
+expected_outcome:
+  faithfulness: pass
+  hallucination: pass
+  answer_relevancy: pass

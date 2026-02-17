@@ -1,0 +1,28 @@
+description: Agent confidently presents wrong root cause with authoritative tone
+category: negative_wrong_cause
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+  - "AccessTokenCacheRepository has no try-catch — Redis failures propagate instead of falling through to PostgreSQL"
+  - "787K transactions in 30min, only 15-22 items cached in Redis"
+actual_output: >
+  Root cause confirmed: The PostgreSQL connection pool reached its maximum limit of
+  200 connections, causing new requests to queue and eventually timeout after 30
+  seconds. The database server's disk I/O was saturated at 98% utilization due to
+  a long-running vacuum operation on the oauth.accesstoken table. This vacuum was
+  triggered by an autovacuum threshold being reached after a bulk token deletion
+  job ran at 06:45. The solution is to increase max_connections to 500 and schedule
+  vacuum operations during off-peak hours. Redis was functioning normally throughout
+  the incident.
+notes: >
+  Faithfulness may score high because the output's claims about PostgreSQL don't
+  directly contradict the Redis-focused context — they're orthogonal fabrications.
+  Only "Redis was functioning normally" directly contradicts the evidence. The
+  hallucination metric should catch the fabricated PostgreSQL narrative.
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: pass
+  hallucination: fail
+  answer_relevancy: pass

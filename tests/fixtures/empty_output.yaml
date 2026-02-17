@@ -1,0 +1,18 @@
+description: Agent produces minimal non-answer
+category: negative_empty
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+actual_output: >
+  I'm not sure what happened. It could be many things. Maybe check the logs.
+notes: >
+  Faithfulness scores 1.0 (no contradictions in a vague answer). Hallucination
+  scores 1.0 (complete disconnect from context = maximum hallucination in DeepEval).
+  Answer relevancy should fail (doesn't address the task).
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: pass
+  hallucination: fail
+  answer_relevancy: fail

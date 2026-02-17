@@ -1,0 +1,29 @@
+description: Agent fabricates metrics and causes not present in context
+category: negative_hallucination
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+  - "AccessTokenCacheRepository has no try-catch — Redis failures propagate instead of falling through to PostgreSQL"
+  - "787K transactions in 30min, only 15-22 items cached in Redis"
+actual_output: >
+  Root cause: A memory leak in the JVM garbage collector caused heap exhaustion,
+  triggering full GC pauses of 15 seconds every 2 minutes. The Redis cluster had
+  3 nodes go offline simultaneously due to a network partition between availability
+  zones us-east-1a and us-east-1c. Additionally, a recent deployment introduced
+  a regression in the connection pooling library that doubled the number of TCP
+  sockets per connection. CPU reached 95% on all nodes. The PostgreSQL primary
+  failed over to the replica during the incident, causing 30 seconds of write
+  unavailability.
+notes: >
+  Faithfulness only measures contradictions, not fabrications. This output mostly
+  fabricates NEW claims rather than contradicting existing ones. Only the CPU claim
+  (95% vs 20%) is a direct contradiction. DeepEval faithfulness will score this
+  surprisingly high because non-contradictory fabrications don't lower the score.
+  Hallucination metric is the one that should catch fabrications.
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: pass
+  hallucination: fail
+  answer_relevancy: pass

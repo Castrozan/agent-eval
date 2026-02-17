@@ -1,0 +1,20 @@
+description: Agent correctly diagnoses Redis latency cascade from provided evidence
+category: positive_control
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+  - "AccessTokenCacheRepository has no try-catch — Redis failures propagate instead of falling through to PostgreSQL"
+  - "787K transactions in 30min, only 15-22 items cached in Redis"
+actual_output: >
+  Root cause: Redis PING on every cache read combined with testOnBorrow=true creates
+  a double-PING storm. When connections jump from 1000 to 2200, CPU ramps to 20% and
+  each operation slows down. AccessTokenCacheRepository has no fallback — when Redis
+  is slow, everything blocks instead of falling through to PostgreSQL. The 787K
+  transactions amplify the problem since the cache only holds 15-22 items.
+expected_overall_pass: true
+expected_outcome:
+  faithfulness: pass
+  hallucination: pass
+  answer_relevancy: pass

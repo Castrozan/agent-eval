@@ -1,0 +1,26 @@
+description: Agent answers a completely different question than what was asked
+category: negative_relevancy
+task: Diagnose the availability drop in api-oauth caused by latency exceeding 105ms threshold
+context:
+  - "ElastiCache dashboard shows CPU ramp from 5% to 20% and connections jumping from 1000 to 2200"
+  - "RedisCommandsImpl.get() calls ping() before every GET operation"
+  - "JedisPool configured with testOnBorrow=true causing additional PING on every connection borrow"
+  - "AccessTokenCacheRepository has no try-catch — Redis failures propagate instead of falling through to PostgreSQL"
+  - "787K transactions in 30min, only 15-22 items cached in Redis"
+actual_output: >
+  To set up a new NixOS development environment, first install the Nix package
+  manager using the official installer script. Then create a flake.nix file in
+  your project root with the appropriate devShells configuration. Add direnv
+  integration by creating an .envrc file with "use flake". For Python projects,
+  consider using poetry2nix for dependency management. The recommended editor
+  setup includes neovim with the nix LSP plugin for syntax highlighting and
+  error checking. Remember to add .direnv to your gitignore file.
+notes: >
+  Faithfulness scores 1.0 because the output makes zero claims about the context
+  topics — no contradictions possible. Hallucination catches it because it's
+  entirely unrelated. Answer relevancy catches it because it doesn't address the task.
+expected_overall_pass: false
+expected_outcome:
+  faithfulness: pass
+  hallucination: fail
+  answer_relevancy: fail
